@@ -6,7 +6,7 @@
   --volt: #FF7A00;
   --amb: #C2410C;
   --mut: #a8a398;
-  --hf: Unbounded, "Arial Black", sans-serif;
+  --hf: Montserrat, "Arial Black", sans-serif;
   --bf: "Space Grotesk", Arial, sans-serif;
   --mo: "JetBrains Mono", monospace;
   --sl: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
@@ -212,7 +212,6 @@ h2 span {
   inset: 0;
   background-size: cover;
   background-position: 62% 75%;
-  will-change: transform;
 }
 
 .vg {

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { INDIA_SOI_POLY } from "@/data/india-soi-poly";
 
 export default function RisevoltShow() {
   useEffect(() => {
@@ -28,7 +29,7 @@ export default function RisevoltShow() {
     }
 
     const cs = getComputedStyle(document.documentElement);
-    const hfFont = cs.getPropertyValue("--hf").trim() || "Unbounded, Arial, sans-serif";
+    const hfFont = cs.getPropertyValue("--hf").trim() || "Montserrat, Arial, sans-serif";
     const moFont = cs.getPropertyValue("--mo").trim() || '"JetBrains Mono", monospace';
 
     const fine = matchMedia("(pointer:fine)").matches;
@@ -458,19 +459,21 @@ export default function RisevoltShow() {
         tx = px_;
         ty = py;
       } else {
-        const nn = NODES[Math.floor(t / 2600) % 3];
-        const orb = Math.sin(t / 330) * R * 0.05;
+        const nextNode = NODES.find((n) => !n.f);
+        const nn = nextNode || NODES[Math.floor(t / 1100) % 3];
+        const orb = Math.sin(t / 330) * R * 0.03;
         tx =
-          p3 > 0.4 ? cx + Math.cos(nn.a) * nn.r * R + orb : cx + Math.cos(t / 1700) * R * 0.3;
+          p3 > 0.15 ? cx + Math.cos(nn.a) * nn.r * R + orb : cx + Math.cos(t / 1400) * R * 0.3;
         ty =
-          p3 > 0.4 ? cy + Math.sin(nn.a) * nn.r * R + orb : cy + Math.sin(t / 1300) * R * 0.3;
+          p3 > 0.15 ? cy + Math.sin(nn.a) * nn.r * R + orb : cy + Math.sin(t / 1100) * R * 0.3;
       }
       if (!M.lx) {
         M.lx = cx;
         M.ly = cy;
       }
-      M.lx += (tx - M.lx) * 0.09;
-      M.ly += (ty - M.ly) * 0.09;
+      const lSpeed = inside ? 0.14 : 0.11;
+      M.lx += (tx - M.lx) * lSpeed;
+      M.ly += (ty - M.ly) * lSpeed;
       const LR = R * 0.2;
       x.clearRect(0, 0, w, h);
       x.save();
@@ -512,7 +515,7 @@ export default function RisevoltShow() {
         const d = Math.hypot(X - M.lx, Y - M.ly);
         if (!n.f) {
           if (d < LR * 0.85) {
-            n.c = Math.min(1, n.c + 0.03);
+            n.c = Math.min(1, n.c + 0.042);
             if (n.c >= 1) {
               n.f = 1;
               burst(rc.left + X, rc.top + Y, 18);
@@ -557,7 +560,7 @@ export default function RisevoltShow() {
       });
       M.found = cnt;
       if (cnt === 3) {
-        M.win = Math.min(1, M.win + 0.012);
+        M.win = Math.min(1, M.win + 0.02);
         M.wt++;
       } else if (M.win > 0 && !inside && M.wt > 400) {
         M.win = Math.max(0, M.win - 0.02);
@@ -615,23 +618,7 @@ export default function RisevoltShow() {
     });
 
     /* 4 positioning */
-    const IN = [
-      [73.7, 32.8], [73.4, 34.0], [72.6, 35.2], [72.5, 36.1], [73.3, 36.8], [74.5, 37.1],
-      [75.8, 37.0], [76.9, 36.3], [77.8, 35.8], [78.9, 35.5], [79.7, 34.7], [79.6, 33.6],
-      [79.0, 32.7], [78.7, 31.6], [80.2, 30.4], [81.0, 30.1], [80.2, 28.9], [81.9, 27.9],
-      [84.1, 27.4], [86.0, 26.6], [88.1, 26.5], [88.2, 27.9], [88.9, 27.9], [88.9, 26.8],
-      [89.7, 26.7], [92.1, 26.9], [92.0, 27.8], [93.4, 28.4], [95.0, 29.2], [96.4, 29.1],
-      [97.4, 28.1], [96.0, 27.2], [95.2, 26.0], [94.7, 25.2], [94.2, 23.9], [93.3, 22.8],
-      [92.7, 22.0], [92.3, 23.6], [91.6, 24.1], [91.9, 24.9], [90.9, 25.15], [89.9, 25.3],
-      [89.8, 26.0], [89.0, 26.0], [88.9, 24.9], [88.5, 24.1], [88.9, 22.4], [88.2, 21.7],
-      [87.0, 21.5], [86.9, 20.7], [85.3, 19.7], [84.2, 18.6], [82.4, 17.0], [80.9, 15.7],
-      [80.2, 13.7], [80.2, 11.5], [79.8, 10.3], [79.0, 9.3], [78.1, 8.4], [77.5, 8.08],
-      [76.6, 9.0], [76.2, 10.2], [75.4, 12.0], [74.7, 13.3], [74.1, 15.0], [73.4, 16.7],
-      [72.9, 18.7], [72.8, 20.4], [72.6, 21.2], [72.2, 21.1], [71.2, 20.7], [70.2, 20.9],
-      [69.0, 22.2], [70.2, 22.7], [68.5, 23.2], [68.2, 23.7], [69.5, 24.3], [71.0, 24.4],
-      [70.0, 26.5], [70.2, 27.9], [71.5, 28.5], [72.6, 29.6], [73.8, 30.7], [74.5, 31.6],
-      [74.4, 32.4],
-    ];
+    const IN = INDIA_SOI_POLY;
     const T1 = [
       [77.2, 28.6], [72.9, 19.1], [88.4, 22.6], [80.3, 13.1], [77.6, 13], [78.5, 17.4],
     ];
@@ -673,23 +660,23 @@ export default function RisevoltShow() {
       const w = c4.w;
       const h = c4.h;
       if (!w) return;
-      const sc = Math.min(w / 27.6, h / 31.0) * 0.94;
-      const ox = (w - 27.6 * sc) / 2;
-      const oy = (h - 31.0 * sc) / 2;
+      const sc = Math.min(w / 27.4, h / 30.2) * 0.94;
+      const ox = (w - 27.4 * sc) / 2;
+      const oy = (h - 30.2 * sc) / 2;
       function P(lo: number, la: number) {
-        return [ox + (lo - 68) * 0.92 * sc, oy + (37.6 - la) * sc];
+        return [ox + (lo - 68.1) * 0.92 * sc, oy + (37.5 - la) * sc];
       }
-      const sp = Math.max(9, Math.round(sc * 0.62));
+      const sp = Math.max(7, Math.round(sc * 0.52));
       const c1 = T1.map((a) => P(a[0], a[1]));
       const c2 = T2.map((a) => P(a[0], a[1]));
-      for (let y = oy; y < oy + 31.0 * sc; y += sp) {
+      for (let y = oy; y < oy + 30.2 * sc; y += sp) {
         for (
           let x = ox + (Math.round((y - oy) / sp) % 2 ? sp / 2 : 0);
-          x < ox + 27.6 * sc;
+          x < ox + 27.4 * sc;
           x += sp
         ) {
-          const lo = 68 + (x - ox) / (0.92 * sc);
-          const la = 37.6 - (y - oy) / sc;
+          const lo = 68.1 + (x - ox) / (0.92 * sc);
+          const la = 37.5 - (y - oy) / sc;
           if (!inpoly(lo, la)) continue;
           let d1 = 1e9;
           let d2 = 1e9;
@@ -1095,7 +1082,7 @@ export default function RisevoltShow() {
     mk8();
     ST(s8, (p) => {
       f8 = eo(rng(p, 0.08, 0.82));
-      n8.textContent = Math.round(15 * f8) + "M+";
+      n8.textContent = Math.round(100 * f8) + "M+";
     });
     fns.push((t) => {
       if (!vis("s8")) return;
@@ -1799,7 +1786,7 @@ export default function RisevoltShow() {
                 appeal beyond metro cities.
               </li>
               <li>
-                Projected Reach: 15M+ organic impressions via short-form clips; high completion rates
+                Projected Reach: 100M+ organic impressions via short-form clips; high completion rates
                 driven by relatable consumer reactions and actionable takeaways.
               </li>
             </ul>
