@@ -1,12 +1,32 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { INDIA_SOI_POLY } from "@/data/india-soi-poly";
 
+const INVESTMENT_ITEMS = [
+  { label: "Production", amount: 2500000, formatted: "₹25,00,000", pct: 50, color: "#FF7A00" },
+  {
+    label: "Distribution and Marketing",
+    amount: 1000000,
+    formatted: "₹10,00,000",
+    pct: 20,
+    color: "#F4F1E8",
+  },
+  { label: "Talent", amount: 1000000, formatted: "₹10,00,000", pct: 20, color: "#C2410C" },
+  {
+    label: "Documentation & Releasing Process",
+    amount: 500000,
+    formatted: "₹5,00,000",
+    pct: 10,
+    color: "#78736A",
+  },
+];
+
 export default function RisevoltShow() {
+  const [activeSlice, setActiveSlice] = useState<number | null>(null);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
@@ -1871,7 +1891,80 @@ export default function RisevoltShow() {
           <h2 className="big rv" style={{ margin: 0 }}>
             <span>Investment</span>
           </h2>
-          <div className="fr10 rv">Details to be added</div>
+          <div className="inv-wrap rv">
+            <div className="donut-box" onMouseLeave={() => setActiveSlice(null)}>
+              <svg className="donut-svg" viewBox="0 0 280 280" role="img" aria-label="Investment breakdown donut chart">
+                {(() => {
+                  const r = 104;
+                  const circ = 2 * Math.PI * r;
+                  const gap = 5;
+                  let offset = 0;
+                  return INVESTMENT_ITEMS.map((item, idx) => {
+                    const segLen = (item.pct / 100) * circ - gap;
+                    const dashArray = `${segLen} ${circ - segLen}`;
+                    const dashOffset = -offset;
+                    offset += (item.pct / 100) * circ;
+                    const isActive = activeSlice === idx;
+                    const isDim = activeSlice !== null && !isActive;
+                    return (
+                      <circle
+                        key={item.label}
+                        className="donut-seg"
+                        cx={140}
+                        cy={140}
+                        r={r}
+                        stroke={item.color}
+                        strokeWidth={isActive ? 42 : 34}
+                        strokeDasharray={dashArray}
+                        strokeDashoffset={dashOffset}
+                        style={{ opacity: isDim ? 0.35 : 1 }}
+                        onMouseEnter={() => setActiveSlice(idx)}
+                        onClick={() => setActiveSlice(isActive ? null : idx)}
+                      />
+                    );
+                  });
+                })()}
+              </svg>
+              <div className="donut-center">
+                <small>
+                  {activeSlice !== null ? `${INVESTMENT_ITEMS[activeSlice].pct}% OF ASK` : "TOTAL ASK"}
+                </small>
+                <b>
+                  {activeSlice !== null
+                    ? INVESTMENT_ITEMS[activeSlice].formatted
+                    : "₹50,00,000"}
+                </b>
+                <span>
+                  {activeSlice !== null
+                    ? INVESTMENT_ITEMS[activeSlice].label
+                    : "4 Allocation Heads"}
+                </span>
+              </div>
+            </div>
+            <div className="glass inv-list" onMouseLeave={() => setActiveSlice(null)}>
+              {INVESTMENT_ITEMS.map((item, idx) => {
+                const isActive = activeSlice === idx;
+                const isDim = activeSlice !== null && !isActive;
+                return (
+                  <div
+                    key={item.label}
+                    className={`inv-row${isActive ? " on" : ""}${isDim ? " dim" : ""}`}
+                    onMouseEnter={() => setActiveSlice(idx)}
+                    onClick={() => setActiveSlice(isActive ? null : idx)}
+                  >
+                    <span className="inv-sw" style={{ background: item.color }} />
+                    <span className="inv-name">{item.label}</span>
+                    <span className="inv-pct">{item.pct}%</span>
+                    <span className="inv-amt">{item.formatted}</span>
+                  </div>
+                );
+              })}
+              <div className="inv-total">
+                <span>Total Ask</span>
+                <span>₹50,00,000</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
